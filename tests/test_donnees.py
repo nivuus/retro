@@ -41,7 +41,12 @@ INTERDITS = ("ryujinx", "yuzu", "citron", "sudachi", "switch", "ryubing",
 # et casserait à l'installation, sur la console, sans que rien n'explique
 # pourquoi. La liste est gelée par test_le_garde_fou_ne_se_raccourcit_pas —
 # en allonger une est un acte explicite, qui se voit en revue.
-EMPREINTES_A_RELEVER = frozenset({"vita3k"})
+#
+# Empty since 2026-11-30: vita3k, its only member, is pinned to a tagged CI
+# build (see core.toml). The tests that iterate over it stay, for the day an
+# entry is declared unpinned again; the refusal itself is exercised on
+# fixtures in tests/test_install_unpinned.py.
+EMPREINTES_A_RELEVER = frozenset()
 
 # Les documents qui ÉNONCENT la politique doivent pouvoir nommer ce qu'ils
 # excluent : sans cela, la raison de l'exclusion n'est écrite nulle part. Ce
@@ -204,6 +209,29 @@ def test_une_entree_non_epinglee_dit_dans_le_manifeste_ce_qui_manque():
         )
 
 
+def test_every_url_pins_its_version():
+    """A pinned checksum on a rolling URL expires with the next build.
+
+    Vita3K's own release is the rolling "continuous" tag, whose
+    windows-latest.zip is rewritten by every CI build; DuckStation and xemu
+    republish under "latest" and "nightly" too. The checksum check would
+    catch the rewrite, but only on the console, as a failed install. So the
+    URL itself must name the version the manifest declares, and no
+    known rolling tag.
+    """
+    rolling = ("continuous", "latest", "nightly")
+    for e in manifest.load_manifest(CORE).values():
+        if e.key in EMPREINTES_A_RELEVER:
+            continue
+        assert e.version.strip(), f"{e.key}: empty version"
+        for what, url in [(e.key, e.url)] + [
+                (f"{e.key} parts[{i}]", p.url) for i, p in enumerate(e.parts)]:
+            assert e.version in url, (
+                f"{what}: URL {url} does not carry version {e.version}")
+            assert not any(r in url.lower() for r in rolling), (
+                f"{what}: URL {url} points at a rolling tag")
+
+
 def test_les_url_sont_en_https():
     for e in manifest.load_manifest(CORE).values():
         assert e.url.startswith("https://"), f"{e.key} : {e.url}"
@@ -258,7 +286,7 @@ def test_le_garde_fou_ne_se_raccourcit_pas():
         "ryujinx", "yuzu", "citron", "sudachi", "switch", "ryubing",
         "suyu", "torzu", "uzuy", "eden", "kefir", "strato", "skyline",
     }
-    assert EMPREINTES_A_RELEVER == {"vita3k"}
+    assert EMPREINTES_A_RELEVER == frozenset()
     assert EXEMPTES == {
         "tests/test_donnees.py",
         "docs/superpowers/specs/2026-08-26-retro-console-design.md",
