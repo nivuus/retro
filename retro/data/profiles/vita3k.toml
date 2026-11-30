@@ -3,23 +3,15 @@
 # ✅ CET ÉMULATEUR S'INSTALLE ET TOURNE, depuis le 2026-08-29. Ce qui suit
 # décrit COMMENT, parce que le chemin n'est pas celui des neuf autres profils.
 #
-# L'entrée du manifeste NOYAU (core.toml, [emulator.vita3k]) porte toujours une
-# version et une empreinte VIDES, et cela ne changera pas : Vita3K ne publie
-# qu'une étiquette roulante « continuous », dont l'archive est réécrite à
-# chaque construction, et ce dépôt public refuse les étiquettes roulantes —
-# une empreinte qui vieillit d'un jour ferait échouer l'installation sur la
-# console sans que rien ne l'explique.
-#
-# L'entrée qui FONCTIONNE vit donc dans le manifeste du PROPRIÉTAIRE,
-# G:\retro\emulators.toml, hors dépôt, où une empreinte peut être re-relevée
-# quand elle périme. C'est la sortie que la dette D5 désignait elle-même, et
-# `load_manifest` la rend possible sans rien changer ici : le manifeste
-# utilisateur SURCHARGE le noyau par clé (`brut.update`).
-#
-# ⚠ CE PROFIL RESTE DONC INERTE POUR QUI N'A QUE LE PAQUET. Sans entrée dans
-# un manifeste utilisateur, « retro install » refuse toujours (acquire.py, sur
-# l'empreinte vide) et « retro scan » ignore puis SIGNALE le système Vita. Ce
-# n'est pas une régression : c'est le refus délibéré, et il tient.
+# Since 2026-11-30 the CORE manifest (core.toml, [emulator.vita3k]) pins a
+# real build: Vita3K's own repository only publishes the rolling "continuous"
+# release, but the project's CI also publishes every build under its own tag
+# in Vita3K/Vita3K-builds, and that is what core.toml pins (build 4480, with
+# its checksum). Before that the entry carried an empty checksum, `retro
+# install` skipped it, and Vita3K only installed through an entry in the
+# OWNER's manifest, G:\retro\emulators.toml, which overrides the core by key
+# (`brut.update`). Such an owner entry, if it still points at the rolling
+# windows-latest.zip, now SHADOWS the core pin and should be removed.
 #
 # Ce qui vient d'une source sûre, et laquelle :
 #
@@ -305,11 +297,11 @@ warn-missing-firmware: false
 # c'est un refus, pas un oubli. Ses valeurs acceptées sont découvertes À
 # L'EXÉCUTION dans les ressources livrées (`ui_language_options`,
 # gui-qt/include/gui-qt/gui_language.h), donc elles sont une propriété de
-# L'ARCHIVE — comme les `.qm` de RPCS3. Or l'archive de Vita3K n'est épinglée
-# par AUCUNE empreinte au manifeste du projet : c'est l'étiquette roulante
-# `continuous`, qui se réécrit à chaque construction (dette D5). Il n'existe
-# donc aucun build fixe contre lequel relever ces valeurs, et une étiquette
-# recopiée serait ignorée en silence.
+# L'ARCHIVE — comme les `.qm` de RPCS3. The archive is pinned since
+# 2026-11-30 (core.toml, build 4480, whose translations\ folder holds the
+# vita3k_*.qm files), so these values CAN now be read against a fixed build;
+# nobody has read them yet, and a value copied from elsewhere would be
+# ignored in silence. Until it is measured, the key stays undeclared.
 [bootstrap.langue]
 repli = "english"
 japanese   = "sys-lang: 0"    # ja

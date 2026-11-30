@@ -926,6 +926,17 @@ roulante n'a pas été contournée : elle a été rangée là où elle est accep
 dans le manifeste du propriétaire. Ce qui reste ouvert est écrit à la fin, et
 ce n'est plus la PS Vita — c'est la péremption de son empreinte.
 
+> **2026-11-30 — the checksum now lives in the core manifest.** The rolling
+> release was never the only source: the project's CI publishes every build
+> under its own tag in `Vita3K/Vita3K-builds` (621 releases online, the
+> oldest from 2024-06-23). `core.toml` pins build 4480
+> (`vita3k-4480-708611b3-windows-x86_64.7z`, sha256 computed on download,
+> equal to GitHub's digest). The production guest provisioned that day
+> reported `vita3k : ÉCHEC : … empreinte SHA256 non relevée`, so status
+> `partial`. Still to prove on the console: that build 4480 starts with this
+> profile (its `--help` was read on an August build). An owner entry left in
+> `G:\retro\emulators.toml` overrides the pin by key and should go.
+
 ### Ce que la clôture repose sur, mesuré le 2026-08-29
 
 | Étape | Preuve |
@@ -2182,8 +2193,9 @@ Ce n'est donc pas un relevé qui manque, c'est un troisième dialecte — ou une
 profondeur ajoutée au second. **C'est une décision de conception, elle n'est pas
 prise ici**, et elle a un voisin : la langue d'interface de Vita3K
 (`user-lang`), qui n'est pas déclarée non plus mais pour une raison différente —
-ses valeurs se découvrent dans l'archive, et l'archive de Vita3K n'est épinglée
-par aucune empreinte (D5).
+ses valeurs se découvrent dans l'archive, et l'archive de Vita3K n'était épinglée
+par aucune empreinte (D5). Since 2026-11-30 it is (build 4480): the values can
+now be read against that build, which nobody has done yet.
 ---
 
 ### Où en est D12 — 2026-09-26 : le YAML à deux niveaux, et trois tables de plus
