@@ -77,7 +77,8 @@ docs/superpowers/{plans,specs}/   # plans et specs datés
   construit se dit `0.1.0+source`.
 - **Témoin durable `package=`** (`D:\state\retro.status`) : écrit par DEUX
   écrivains hors de ce dépôt (`Write-RetroStatus` dans `retro-status.ps1` et
-  `format_witness` dans `retro_sync.py`, côté `installer`). Renommer la clé d'un
+  `format_witness` dans `console/guest/retro_sync_witness.py`, côté `installer`,
+  réexporté par `retro_sync.py` depuis installer #101). Renommer la clé d'un
   seul côté fait échouer `test_windows_guest_retro_sync.py` de l'installer.
 - **Aucun binaire livré** : le lanceur est du source, compilé sur l'invité avec le
   `csc.exe` du .NET Framework. Pas de compilateur C# sur l'hôte ; pour tester du C#,
